@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TwitCast 账号代注册信息收集</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #111827;
+      --primary-hover: #374151;
+      --accent: #b91c1c;
+      --accent-soft: #fef2f2;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --success: #065f46;
+      --success-bg: #ecfdf5;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Hiragino Kaku Gothic ProN", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .header-card h1 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    .form-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .jp-sub {
+      font-weight: 400;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge-req {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background-color: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    input:disabled {
+      background: #f3f4f6;
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .error-msg {
+      font-size: 0.82rem;
+      color: var(--accent);
+      margin-top: 4px;
+      display: none;
+    }
+
+    .field.has-error input:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .field.has-error .error-msg {
+      display: block;
+    }
+
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .radio-option:has(input:checked) {
+      border-color: var(--primary);
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .custom-pw-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-left: 24px;
+    }
+
+    @media (max-width: 560px) {
+      .custom-pw-wrap {
+        margin-left: 0;
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      user-select: none;
+      margin-top: 4px;
+    }
+
+    .checkbox-label input {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .checkbox-label:has(input:checked) {
+      border-color: var(--primary);
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn-inline {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-inline:hover {
+      background: #e5e7eb;
+    }
+
+    .output-card {
+      display: none;
+      margin-top: 20px;
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .output-card.visible {
+      display: block;
+    }
+
+    .output-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--success);
+    }
+
+    .output-pre {
+      background: #fff;
+      border: 1px solid #d1fae5;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 10px 0 14px;
+    }
+
+    .copy-status {
+      font-size: 0.85rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <h1>TwitCast 账号代注册信息收集</h1>
+      <div class="alert-box">
+        <strong>⚠️ 重要提示：</strong>提交注册后，您填写的邮箱会收到一封来自 <strong>@twitcasting.tv</strong> 的验证邮件。请保持邮箱可正常收信，并将收到的<strong>验证链接或验证码</strong>及时提供给我们完成注册。
+      </div>
+    </div>
+
+    <form id="tcForm" class="form-card" novalidate>
+      <!-- 01 账号 ID -->
+      <div class="field" data-field="accountId">
+        <label class="field-label" for="accountId">
+          <span class="badge-req">必填</span>
+          <span>账号 ID</span>
+          <span class="jp-sub">帳號ID（仅限 a-z、0-9 和 _）</span>
+        </label>
+        <input type="text" id="accountId" name="accountId" placeholder="例：my_account_123" required />
+        <div class="hint">可使用小写英文字母 <code>a-z</code>、数字 <code>0-9</code> 和下划线 <code>_</code>。<strong>一旦注册后，无法更改用户名。</strong></div>
+        <div class="error-msg">账号 ID 仅限使用小写字母 a-z、数字 0-9 和下划线 _。</div>
+      </div>
+
+      <!-- 02 姓名 -->
+      <div class="field" data-field="displayName">
+        <label class="field-label" for="displayName">
+          <span class="badge-req">必填</span>
+          <span>姓名 / 昵称</span>
+          <span class="jp-sub">姓名</span>
+        </label>
+        <input type="text" id="displayName" name="displayName" placeholder="请输入您的名字" required />
+        <div class="hint">请输入您的名字（显示用名称）。</div>
+        <div class="error-msg">请输入姓名或昵称。</div>
+      </div>
+
+      <!-- 03 Email -->
+      <div class="field" data-field="email">
+        <label class="field-label" for="email">
+          <span class="badge-req">必填</span>
+          <span>电子邮箱</span>
+          <span class="jp-sub">Email</span>
+        </label>
+        <input type="email" id="email" name="email" placeholder="请输入电子邮箱（建议 Gmail / Outlook 等常用邮箱）" autocomplete="email" required />
+        <div class="hint">您将收到来自 <code>@twitcasting.tv</code> 的验证邮件。（注：部分国内邮箱可能会被官网提示“@ 后部分可能不正确”，建议优先使用海外常用邮箱）。</div>
+        <div class="error-msg">请输入有效的半角电子邮箱地址。</div>
+      </div>
+
+      <!-- 04 密码 -->
+      <div class="field" data-field="password">
+        <div class="field-label">
+          <span class="badge-req">必填</span>
+          <span>密码</span>
+          <span class="jp-sub">密碼（长度必须长于 6 个字符）</span>
+        </div>
+        <div class="radio-stack">
+          <label class="radio-option">
+            <input type="radio" name="pwMode" value="auto" checked />
+            <span>由我们随机生成符合规则的密码并发送给您</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="pwMode" value="custom" />
+            <span>其他（自行指定密码）</span>
+          </label>
+          <div class="custom-pw-wrap">
+            <input type="text" id="customPassword" name="customPassword" placeholder="请输入至少 7 位半角密码" disabled />
+            <button type="button" id="genPwBtn" class="btn-inline" disabled>🎲 生成随机密码</button>
+          </div>
+        </div>
+        <div class="hint">密码长度必须长于 6 个字符（至少 7 位半角字母、数字或符号，不含空格）。</div>
+        <div class="error-msg">请输入长于 6 个字符（至少 7 位）的半角密码，不能包含空格或全角字符。</div>
+      </div>
+
+      <!-- 05 出生日期 -->
+      <div class="field" data-field="birthday">
+        <label class="field-label" for="birthday">
+          <span class="badge-req">必填</span>
+          <span>出生日期</span>
+          <span class="jp-sub">月 / 日 / 年（必须年满 13 岁）</span>
+        </label>
+        <input type="date" id="birthday" name="birthday" required />
+        <div class="hint">您必须年满 13 岁才能使用 TwitCast。此信息不会对外公开。</div>
+        <div class="error-msg" id="err-birthday">请选择出生日期，且需年满 13 周岁。</div>
+      </div>
+
+      <!-- 06 年龄验证 -->
+      <div class="field" data-field="ageGroup">
+        <div class="field-label">
+          <span class="badge-req">必填</span>
+          <span>年龄验证</span>
+          <span class="jp-sub">為了社群安全，請進行年齡驗證（不会公开）</span>
+        </div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="ageGroup" value="20歲以上" checked />
+            <span>20歲以上</span>
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="ageGroup" value="19歲以下" />
+            <span>19歲以下</span>
+          </label>
+        </div>
+        <div class="error-msg">请选择年龄验证选项。</div>
+      </div>
+
+      <!-- 07 家长同意（未满 19 岁时显示并必填） -->
+      <div class="field" data-field="parentConsent" id="parentConsentField" style="display: none;">
+        <div class="field-label">
+          <span class="badge-req">未满19岁必填</span>
+          <span>家长同意</span>
+          <span class="jp-sub">家長同意</span>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="parentConsent" name="parentConsent" />
+          <span>已獲得父母或法定代理人的同意。</span>
+        </label>
+        <div class="hint">若您未满 19 岁，需要父母或法定代理人的同意。</div>
+        <div class="error-msg">未满 19 岁请勾选确认已获得父母或法定代理人的同意。</div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">校验并生成代注册信息</button>
+        <button type="button" id="resetBtn" class="btn-secondary">清空重填</button>
+      </div>
+    </form>
+
+    <div id="outputCard" class="output-card">
+      <h2>✅ 信息校验通过，请复制以下内容发送给代注册人员：</h2>
+      <div id="outputText" class="output-pre"></div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="copyBtn" class="btn-primary" style="flex: 0 0 auto;">一键复制全部信息</button>
+        <button type="button" id="downloadBtn" class="btn-secondary">下载为 TXT</button>
+        <span id="copyStatus" class="copy-status"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('tcForm');
+    const accountIdInput = document.getElementById('accountId');
+    const birthdayInput = document.getElementById('birthday');
+    const customPasswordInput = document.getElementById('customPassword');
+    const genPwBtn = document.getElementById('genPwBtn');
+    const parentConsentField = document.getElementById('parentConsentField');
+    const parentConsentCheckbox = document.getElementById('parentConsent');
+    const outputCard = document.getElementById('outputCard');
+    const outputText = document.getElementById('outputText');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const copyStatus = document.getElementById('copyStatus');
+
+    function setError(fieldName, hasError) {
+      const el = document.querySelector(`[data-field="${fieldName}"]`);
+      if (el) el.classList.toggle('has-error', hasError);
+    }
+
+    function calcAge(dateStr) {
+      if (!dateStr) return null;
+      const dob = new Date(dateStr + 'T00:00:00');
+      if (Number.isNaN(dob.getTime())) return null;
+      const today = new Date();
+      let age = today.getFullYear() - dob.getFullYear();
+      const m = today.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    function updateParentConsentVisibility() {
+      const ageGroupEl = form.querySelector('input[name="ageGroup"]:checked');
+      const isUnder19 = ageGroupEl && ageGroupEl.value === '19歲以下';
+      parentConsentField.style.display = isUnder19 ? 'block' : 'none';
+      if (!isUnder19) {
+        parentConsentCheckbox.checked = false;
+        setError('parentConsent', false);
+      }
+    }
+
+    accountIdInput.addEventListener('input', (e) => {
+      e.target.value = e.target.value.toLowerCase();
+    });
+
+    birthdayInput.addEventListener('change', () => {
+      const age = calcAge(birthdayInput.value);
+      if (age !== null) {
+        const targetVal = age <= 19 ? '19歲以下' : '20歲以上';
+        const radio = form.querySelector(`input[name="ageGroup"][value="${targetVal}"]`);
+        if (radio) radio.checked = true;
+        updateParentConsentVisibility();
+      }
+    });
+
+    form.querySelectorAll('input[name="ageGroup"]').forEach((radio) => {
+      radio.addEventListener('change', updateParentConsentVisibility);
+    });
+
+    form.querySelectorAll('input[name="pwMode"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const isCustom = form.querySelector('input[name="pwMode"]:checked').value === 'custom';
+        customPasswordInput.disabled = !isCustom;
+        genPwBtn.disabled = !isCustom;
+        if (!isCustom) {
+          customPasswordInput.value = '';
+          setError('password', false);
+        } else {
+          customPasswordInput.focus();
+        }
+      });
+    });
+
+    genPwBtn.addEventListener('click', () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_+-=';
+      let pw = '';
+      for (let i = 0; i < 14; i++) {
+        pw += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      customPasswordInput.value = pw;
+      setError('password', false);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      copyStatus.textContent = '';
+
+      const accountId = accountIdInput.value.trim();
+      const displayName = document.getElementById('displayName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const pwMode = form.querySelector('input[name="pwMode"]:checked').value;
+      const customPw = customPasswordInput.value;
+      const birthday = birthdayInput.value;
+      const age = calcAge(birthday);
+      const ageGroupEl = form.querySelector('input[name="ageGroup"]:checked');
+      const isUnder19 = ageGroupEl && ageGroupEl.value === '19歲以下';
+
+      const accountIdValid = /^[a-z0-9_]+$/.test(accountId);
+      const displayNameValid = displayName.length > 0;
+      const emailValid = /^[\x21-\x7E]+@[\x21-\x7E]+\.[\x21-\x7E]+$/.test(email);
+      const pwValid = pwMode === 'auto' || /^[\x21-\x7E]{7,}$/.test(customPw);
+      const birthdayValid = age !== null && age >= 13;
+      const ageGroupValid = Boolean(ageGroupEl);
+      const parentConsentValid = !isUnder19 || parentConsentCheckbox.checked;
+
+      setError('accountId', !accountIdValid);
+      setError('displayName', !displayNameValid);
+      setError('email', !emailValid);
+      setError('password', !pwValid);
+      setError('birthday', !birthdayValid);
+      setError('ageGroup', !ageGroupValid);
+      setError('parentConsent', !parentConsentValid);
+
+      if (
+        !accountIdValid ||
+        !displayNameValid ||
+        !emailValid ||
+        !pwValid ||
+        !birthdayValid ||
+        !ageGroupValid ||
+        !parentConsentValid
+      ) {
+        outputCard.classList.remove('visible');
+        const firstErr = document.querySelector('.field.has-error');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const pwText =
+        pwMode === 'auto'
+          ? '由代注册随机生成符合规则的密码并发送'
+          : customPw;
+
+      const summaryLines = [
+        '【TwitCast 账号代注册信息】',
+        `1. 账号 ID (帳號ID): ${accountId}`,
+        `2. 姓名 / 昵称 (姓名): ${displayName}`,
+        `3. 电子邮箱 (Email): ${email}`,
+        `4. 密码 (密碼): ${pwText}`,
+        `5. 出生日期: ${birthday}`,
+        `6. 年龄验证: ${ageGroupEl.value}`
+      ];
+
+      if (isUnder19) {
+        summaryLines.push('7. 家长同意: 已获得父母或法定代理人的同意');
+      }
+
+      summaryLines.push('※ 请留意邮箱收件箱，收到来自 @twitcasting.tv 的验证邮件后，请将验证链接或验证码发给我们完成注册。');
+
+      outputText.textContent = summaryLines.join('\n');
+      outputCard.classList.add('visible');
+      outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(outputText.textContent);
+        copyStatus.textContent = '已复制到剪贴板！';
+      } catch {
+        copyStatus.textContent = '自动复制失败，请手动选中文本复制。';
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([outputText.textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'twitcast_regist_info.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      form.reset();
+      customPasswordInput.disabled = true;
+      genPwBtn.disabled = true;
+      updateParentConsentVisibility();
+      document.querySelectorAll('.field').forEach((el) => el.classList.remove('has-error'));
+      outputCard.classList.remove('visible');
+      copyStatus.textContent = '';
+    });
+  </script>
+</body>
+</html>
