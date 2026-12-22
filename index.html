@@ -385,19 +385,7 @@
         <div class="error-msg">请输入长于 6 个字符（至少 7 位）的半角密码，不能包含空格或全角字符。</div>
       </div>
 
-      <!-- 05 出生日期 -->
-      <div class="field" data-field="birthday">
-        <label class="field-label" for="birthday">
-          <span class="badge-req">必填</span>
-          <span>出生日期</span>
-          <span class="jp-sub">月 / 日 / 年（必须年满 13 岁）</span>
-        </label>
-        <input type="date" id="birthday" name="birthday" required />
-        <div class="hint">您必须年满 13 岁才能使用 TwitCast。此信息不会对外公开。</div>
-        <div class="error-msg" id="err-birthday">请选择出生日期，且需年满 13 周岁。</div>
-      </div>
-
-      <!-- 06 年龄验证 -->
+      <!-- 05 年龄验证 -->
       <div class="field" data-field="ageGroup">
         <div class="field-label">
           <span class="badge-req">必填</span>
@@ -414,13 +402,26 @@
             <span>19歲以下</span>
           </label>
         </div>
+        <div class="hint">选择「20歲以上」无需填写出生日期；选择「19歲以下」需填写出生日期及家长同意。</div>
         <div class="error-msg">请选择年龄验证选项。</div>
+      </div>
+
+      <!-- 06 出生日期（未满 19 岁时显示并必填） -->
+      <div class="field" data-field="birthday" id="birthdayField" style="display: none;">
+        <label class="field-label" for="birthday">
+          <span class="badge-req">19岁以下必填</span>
+          <span>出生日期</span>
+          <span class="jp-sub">月 / 日 / 年（必须年满 13 岁）</span>
+        </label>
+        <input type="date" id="birthday" name="birthday" />
+        <div class="hint">您必须年满 13 岁才能使用 TwitCast。此信息不会对外公开。</div>
+        <div class="error-msg" id="err-birthday">请选择出生日期，且需年满 13 周岁。</div>
       </div>
 
       <!-- 07 家长同意（未满 19 岁时显示并必填） -->
       <div class="field" data-field="parentConsent" id="parentConsentField" style="display: none;">
         <div class="field-label">
-          <span class="badge-req">未满19岁必填</span>
+          <span class="badge-req">19岁以下必填</span>
           <span>家长同意</span>
           <span class="jp-sub">家長同意</span>
         </div>
@@ -455,6 +456,7 @@
     const birthdayInput = document.getElementById('birthday');
     const customPasswordInput = document.getElementById('customPassword');
     const genPwBtn = document.getElementById('genPwBtn');
+    const birthdayField = document.getElementById('birthdayField');
     const parentConsentField = document.getElementById('parentConsentField');
     const parentConsentCheckbox = document.getElementById('parentConsent');
     const outputCard = document.getElementById('outputCard');
@@ -482,12 +484,15 @@
       return age;
     }
 
-    function updateParentConsentVisibility() {
+    function updateUnder19FieldsVisibility() {
       const ageGroupEl = form.querySelector('input[name="ageGroup"]:checked');
       const isUnder19 = ageGroupEl && ageGroupEl.value === '19歲以下';
+      birthdayField.style.display = isUnder19 ? 'block' : 'none';
       parentConsentField.style.display = isUnder19 ? 'block' : 'none';
       if (!isUnder19) {
+        birthdayInput.value = '';
         parentConsentCheckbox.checked = false;
+        setError('birthday', false);
         setError('parentConsent', false);
       }
     }
@@ -496,18 +501,8 @@
       e.target.value = e.target.value.toLowerCase();
     });
 
-    birthdayInput.addEventListener('change', () => {
-      const age = calcAge(birthdayInput.value);
-      if (age !== null) {
-        const targetVal = age <= 19 ? '19歲以下' : '20歲以上';
-        const radio = form.querySelector(`input[name="ageGroup"][value="${targetVal}"]`);
-        if (radio) radio.checked = true;
-        updateParentConsentVisibility();
-      }
-    });
-
     form.querySelectorAll('input[name="ageGroup"]').forEach((radio) => {
-      radio.addEventListener('change', updateParentConsentVisibility);
+      radio.addEventListener('change', updateUnder19FieldsVisibility);
     });
 
     form.querySelectorAll('input[name="pwMode"]').forEach((radio) => {
@@ -552,7 +547,7 @@
       const displayNameValid = displayName.length > 0;
       const emailValid = /^[\x21-\x7E]+@[\x21-\x7E]+\.[\x21-\x7E]+$/.test(email);
       const pwValid = pwMode === 'auto' || /^[\x21-\x7E]{7,}$/.test(customPw);
-      const birthdayValid = age !== null && age >= 13;
+      const birthdayValid = !isUnder19 || (age !== null && age >= 13);
       const ageGroupValid = Boolean(ageGroupEl);
       const parentConsentValid = !isUnder19 || parentConsentCheckbox.checked;
 
@@ -590,11 +585,11 @@
         `2. 姓名 / 昵称 (姓名): ${displayName}`,
         `3. 电子邮箱 (Email): ${email}`,
         `4. 密码 (密碼): ${pwText}`,
-        `5. 出生日期: ${birthday}`,
-        `6. 年龄验证: ${ageGroupEl.value}`
+        `5. 年龄验证: ${ageGroupEl.value}`
       ];
 
       if (isUnder19) {
+        summaryLines.push(`6. 出生日期: ${birthday}`);
         summaryLines.push('7. 家长同意: 已获得父母或法定代理人的同意');
       }
 
@@ -628,7 +623,7 @@
       form.reset();
       customPasswordInput.disabled = true;
       genPwBtn.disabled = true;
-      updateParentConsentVisibility();
+      updateUnder19FieldsVisibility();
       document.querySelectorAll('.field').forEach((el) => el.classList.remove('has-error'));
       outputCard.classList.remove('visible');
       copyStatus.textContent = '';
