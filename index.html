@@ -505,18 +505,29 @@
       radio.addEventListener('change', updateUnder19FieldsVisibility);
     });
 
+    function syncPwMode(focusCustom = false) {
+      const pwModeEl = form.querySelector('input[name="pwMode"]:checked');
+      const isCustom = pwModeEl && pwModeEl.value === 'custom';
+      customPasswordInput.disabled = !isCustom;
+      genPwBtn.disabled = !isCustom;
+      if (!isCustom) {
+        customPasswordInput.value = '';
+        setError('password', false);
+      } else if (focusCustom) {
+        customPasswordInput.focus();
+      }
+    }
+
     form.querySelectorAll('input[name="pwMode"]').forEach((radio) => {
-      radio.addEventListener('change', () => {
-        const isCustom = form.querySelector('input[name="pwMode"]:checked').value === 'custom';
-        customPasswordInput.disabled = !isCustom;
-        genPwBtn.disabled = !isCustom;
-        if (!isCustom) {
-          customPasswordInput.value = '';
-          setError('password', false);
-        } else {
-          customPasswordInput.focus();
-        }
-      });
+      radio.addEventListener('change', () => syncPwMode(true));
+    });
+
+    // 刷新页面或后退恢复表单状态时，同步显示状态
+    updateUnder19FieldsVisibility();
+    syncPwMode(false);
+    window.addEventListener('pageshow', () => {
+      updateUnder19FieldsVisibility();
+      syncPwMode(false);
     });
 
     genPwBtn.addEventListener('click', () => {
